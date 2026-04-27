@@ -33,8 +33,16 @@ cache:
 test:
   stage: test
   image: golang:${GO_VERSION}-bookworm
+  variables:
+    # GOFLAGS=-mod=mod tells Go to update go.sum on the fly when verifying
+    # transitive dependencies. Without this, controller-gen's package loading
+    # of go.yaml.in/yaml/v2 fails with 'missing go.sum entry for go.mod file'
+    # for gopkg.in/check.v1 — even though we DO have the /go.mod h1: entry.
+    # Locally Go is more lenient because of pre-warmed module cache.
+    GOFLAGS: "-mod=mod"
   script:
     - go version
+    - go mod download
     - go vet ./...
     - make manifests generate
     - make test

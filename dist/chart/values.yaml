@@ -67,6 +67,12 @@ rdbcli:
     url: https://apt.radibase.com/
     suite: stable
     component: main
+    # signed=false uses [trusted=yes] in sources.list, skipping GPG
+    # signature verification on the Release file. Required because the
+    # aptly server does not have the apt@radibase.com GPG key in its
+    # keyring (publish currently uses Skip:true). Set to true once the
+    # GPG keypair is provisioned in the aptly pod.
+    signed: false
     gpgKeyURL: https://apt.radibase.com/gpg.key
 
 ## ExternalSecrets reading from Vault.
