@@ -46,9 +46,17 @@ spec:
         - |
           set -euo pipefail
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl gnupg
+          apt-get install -y --no-install-recommends ca-certificates curl
+          {{- if .Values.rdbcli.aptRepo.signed }}
+          apt-get install -y --no-install-recommends gnupg
           curl -fsSL "{{ .Values.rdbcli.aptRepo.gpgKeyURL }}" | gpg --dearmor -o /etc/apt/trusted.gpg.d/radibase.gpg
           echo "deb {{ .Values.rdbcli.aptRepo.url }} {{ .Values.rdbcli.aptRepo.suite }} {{ .Values.rdbcli.aptRepo.component }}" > /etc/apt/sources.list.d/radibase.list
+          {{- else }}
+          # Aptly не има GPG key за apt@radibase.com configured — ползваме
+          # [trusted=yes] да skip-нем Release file signature verification.
+          # Phase 2: setup GPG keypair в aptly pod и smяна на signed: true.
+          echo "deb [trusted=yes] {{ .Values.rdbcli.aptRepo.url }} {{ .Values.rdbcli.aptRepo.suite }} {{ .Values.rdbcli.aptRepo.component }}" > /etc/apt/sources.list.d/radibase.list
+          {{- end }}
           apt-get update
           {{- if .Values.rdbcli.version }}
           apt-get install -y --no-install-recommends rdb-cli={{ .Values.rdbcli.version }}
