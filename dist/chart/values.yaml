@@ -1,0 +1,107 @@
+## Customer / tenant identifier. Drives Vault path namespace and
+## ExternalSecret target names so each customer is isolated.
+##   secret/<customer>/radibase-account
+##   secret/<customer>/git
+##
+## For phase 1 the customer is "testops" — an isolated Radibase account
+## used only for safe testing of this operator.
+customer: testops
+
+manager:
+  replicas: 1
+
+  image:
+    repository: git.radibase.com:5050/devops/rdbops-operator
+    tag: v0.1.0
+    pullPolicy: IfNotPresent
+
+  args:
+    - --leader-elect
+
+  env: []
+  envOverrides: {}
+
+  imagePullSecrets:
+    - name: regcred
+
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    # Init container apt-installs into /usr; main container only writes
+    # under /var/cache/rdbops (mounted emptyDir), so root FS stays read-only.
+    readOnlyRootFilesystem: true
+
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+  affinity: {}
+  nodeSelector: {}
+  tolerations: []
+
+## rdb-cli installation. The init container `apt install`s rdb-cli from
+## an internal APT repo and copies the binary into a shared volume that
+## the main container mounts read-only at /opt/rdb.
+##
+## Pin a specific version with rdbcli.version="1.2.3-1" to make the pod
+## deterministic; leave empty to always install latest.
+rdbcli:
+  installerImage: debian:bookworm-slim
+  version: ""
+  aptRepo:
+    url: https://apt.radibase.com/debian
+    suite: stable
+    component: main
+    gpgKeyURL: https://apt.radibase.com/gpg
+
+## ExternalSecrets reading from Vault.
+externalSecrets:
+  enable: true
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault-radibase
+
+## Bootstrap RadibaseGitRepo CR alongside the operator. The operator can
+## also accept hand-applied RadibaseGitRepo CRs after install, but for the
+## phase-1 testops customer the chart provisions the CR automatically so
+## the GitOps loop starts on first sync.
+gitRepo:
+  enable: true
+  url: https://git.radibase.com/devops/testops-infra.git
+  branch: main
+  instancesPath: instances/
+  syncIntervalSec: 60
+  dryRun: false
+  radibaseBaseURL: https://box.radibase.com/api
+  author:
+    name: rdbops-bot
+    email: rdbops-bot@radibase.com
+
+rbacHelpers:
+  enable: false
+
+crd:
+  enable: true
+  keep: true
+
+metrics:
+  enable: true
+  port: 8443
+
+certManager:
+  enable: false
+
+prometheus:
+  enable: false

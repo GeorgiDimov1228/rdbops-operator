@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- rdbops_v1alpha1_radibasegitrepo.yaml
+- rdbops_v1alpha1_radibaseinstance.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

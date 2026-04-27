@@ -1,0 +1,31 @@
+{{- $customer := required "customer must be set" .Values.customer }}
+{{- if .Values.gitRepo.enable }}
+apiVersion: rdbops.radibase.com/v1alpha1
+kind: RadibaseGitRepo
+metadata:
+  name: {{ $customer }}
+  labels:
+    rdbops.radibase.com/customer: {{ $customer }}
+spec:
+  url: {{ required "gitRepo.url must be set" .Values.gitRepo.url }}
+  branch: {{ .Values.gitRepo.branch }}
+  instancesPath: {{ .Values.gitRepo.instancesPath }}
+  syncIntervalSec: {{ .Values.gitRepo.syncIntervalSec }}
+  dryRun: {{ .Values.gitRepo.dryRun }}
+  targetNamespace: {{ .Release.Namespace }}
+  gitCredentials:
+    name: {{ $customer }}-git-credentials
+    namespace: {{ .Release.Namespace }}
+    key: .git-credentials
+  radibaseAccount:
+    bearerTokenSecret:
+      name: {{ $customer }}-radibase-account
+      namespace: {{ .Release.Namespace }}
+      key: token
+    {{- with .Values.gitRepo.radibaseBaseURL }}
+    baseURL: {{ . }}
+    {{- end }}
+  author:
+    name: {{ .Values.gitRepo.author.name }}
+    email: {{ .Values.gitRepo.author.email }}
+{{- end }}
