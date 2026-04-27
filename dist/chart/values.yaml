@@ -60,10 +60,14 @@ rdbcli:
   installerImage: debian:bookworm-slim
   version: ""
   aptRepo:
-    url: https://apt.radibase.com/debian
+    # apt.radibase.com is served by aptly on kube-rdb3 (chart in
+    # rdb-host-resources/helm/aptly). The published prefix is the
+    # repository root (`:.`) so the sources.list line is:
+    #   deb https://apt.radibase.com/ stable main
+    url: https://apt.radibase.com/
     suite: stable
     component: main
-    gpgKeyURL: https://apt.radibase.com/gpg
+    gpgKeyURL: https://apt.radibase.com/gpg.key
 
 ## ExternalSecrets reading from Vault.
 externalSecrets:
