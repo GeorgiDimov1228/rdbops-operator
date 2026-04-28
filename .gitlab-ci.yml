@@ -60,7 +60,10 @@ lint:
   stage: test
   image: golangci/golangci-lint:${GOLANGCI_VERSION}
   script:
-    - golangci-lint run --timeout 5m ./...
+    # 10m timeout — first cold-cache run takes ~6-8 минути защото
+    # 18 linter-а run-ват seriallno + module loading е bavно. Subsequent
+    # runs със warm cache приключват за <1m.
+    - golangci-lint run --timeout 10m ./...
   allow_failure: true
 
 helm-lint:
