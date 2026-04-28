@@ -13,7 +13,9 @@ linters:
     - govet
     - ineffassign
     - lll
-    - modernize
+    # 'modernize' is from golangci-lint v2.6.0+ — not in v2.5.0 which we
+    # currently pin (built with Go 1.24+, supports our Go 1.25 module).
+    # Bump GOLANGCI_VERSION in .gitlab-ci.yml when ready to add it back.
     - misspell
     - nakedret
     - prealloc
@@ -32,9 +34,6 @@ linters:
       rules:
         - name: comment-spacings
         - name: import-shadowing
-    modernize:
-      disable:
-        - omitzero
   exclusions:
     generated: lax
     rules:
