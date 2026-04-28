@@ -42,8 +42,13 @@ help: ## Display this help.
 ##@ Development
 
 .PHONY: manifests
-manifests: controller-gen ## Generate WebhookConfiguration, ClusterRole and CustomResourceDefinition objects.
-	"$(CONTROLLER_GEN)" rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+manifests: controller-gen ## Generate ClusterRole and CustomResourceDefinition objects.
+# 'webhook' generator removed — we have no admission webhook markers in the
+# project, and controller-tools v0.20.1 misbehaves when scanning a project
+# without webhook markers (feeds its own template syntax as parser input,
+# producing 'expected true or false, got "<"' errors). If admission webhooks
+# are added later, restore 'webhook' to this command line.
+	"$(CONTROLLER_GEN)" rbac:roleName=manager-role crd paths="./..." output:crd:artifacts:config=config/crd/bases
 
 .PHONY: generate
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
