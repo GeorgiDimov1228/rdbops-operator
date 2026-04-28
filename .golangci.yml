@@ -22,12 +22,12 @@ linters:
     - unconvert
     - unparam
     - unused
-    - logcheck
+    # logcheck removed — it's a custom Kubernetes plugin (separate Go module)
+    # that golangci-lint v2.x does not bundle. Enabling it requires a custom
+    # golangci-lint build via `golangci-lint custom` with a .custom-gcl.yml
+    # plugin spec. Phase 2 may revisit if structured-logging conventions
+    # become important for this project.
   settings:
-    custom:
-      logcheck:
-        type: "module"
-        description: Checks Go logging calls for Kubernetes logging conventions.
     revive:
       rules:
         - name: comment-spacings
