@@ -84,6 +84,15 @@ helm-lint:
 # Uses CI_JOB_TOKEN to push to git.radibase.com:5050 registry.
 build-image:
   stage: build
+  # needs: [test] makes build-image start as soon as 'test' succeeds,
+  # without waiting for the rest of the test stage (lint, helm-lint).
+  # Both linters are advisory (allow_failure: true) — quality gates, not
+  # deploy gates — so blocking the image build on them adds 5-10m of
+  # cold-cache lint runtime with no value. With needs:, lint runs in
+  # parallel with build-image instead of in series before it.
+  needs:
+    - job: test
+      artifacts: false
   tags:
     - kubernetes
   image:
