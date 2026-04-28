@@ -43,16 +43,24 @@ help: ## Display this help.
 
 .PHONY: manifests
 manifests: controller-gen ## Generate ClusterRole and CustomResourceDefinition objects.
-# 'webhook' generator removed — we have no admission webhook markers in the
-# project, and controller-tools v0.20.1 misbehaves when scanning a project
-# without webhook markers (feeds its own template syntax as parser input,
-# producing 'expected true or false, got "<"' errors). If admission webhooks
-# are added later, restore 'webhook' to this command line.
-	"$(CONTROLLER_GEN)" rbac:roleName=manager-role crd paths="./..." output:crd:artifacts:config=config/crd/bases
+# 'webhook' generator removed — we have no admission webhook markers and
+# controller-tools v0.20.1 misbehaves when run against a project without them.
+#
+# paths restricted to our own code dirs (./api/... + ./internal/...) instead
+# of './...' — the latter follows transitive Go module imports under GOFLAGS=-mod=mod,
+# pulling in k8s.io/client-go and k8s.io/utils and emitting a flood of
+# 'encountered struct field without JSON tag' / 'unsupported AST kind' errors
+# from third-party packages that were never meant to be CRD-generated against.
+	"$(CONTROLLER_GEN)" rbac:roleName=manager-role crd \
+		paths="./api/..." \
+		paths="./internal/..." \
+		output:crd:artifacts:config=config/crd/bases
 
 .PHONY: generate
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
-	"$(CONTROLLER_GEN)" object:headerFile="hack/boilerplate.go.txt" paths="./..."
+	"$(CONTROLLER_GEN)" object:headerFile="hack/boilerplate.go.txt" \
+		paths="./api/..." \
+		paths="./internal/..."
 
 .PHONY: fmt
 fmt: ## Run go fmt against code.
